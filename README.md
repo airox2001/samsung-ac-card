@@ -5,7 +5,8 @@ A futuristic, animated neon card **with controls** for **Samsung air conditioner
 - Neon wall unit with animated airflow that changes with the mode: snowflakes when cooling, heat waves when heating, drops when drying, air streams in fan mode, soft diffused air with **WindFree**
 - Airflow speed follows the fan speed (Low → Turbo), the flap moves when swing is on
 - Big mode label, target temperature, "heading to / target reached", room temperature, humidity, fan, swing, power and energy
-- Controls: on/off, temperature − / +, modes (Auto, Cool, Dry, Fan, Heat), fan speed, WindFree, swing
+- Controls: on/off, temperature − / +, modes (Auto, Cool, Dry, Fan, Heat)
+- The fan, swing and 🍃 WF buttons open a choice menu: fan speed (Auto, Low, Medium, High, Turbo), swing (Fixed, Both, Up/down, Left/right) and special modes (None, Sleep, Quiet, Smart, Boost, WindFree, WindFree Sleep)
 
 Italian by default (`lang: en` for English).
 

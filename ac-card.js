@@ -1,17 +1,19 @@
 /* AC Card — futuristic animated, controllable air conditioner card (made for Samsung SmartThings climates) */
-const ACC_VERSION = "0.1.1";
+const ACC_VERSION = "0.2.0";
 (()=>{ if(!document.getElementById('apc-font')){ const l=document.createElement('link'); l.id='apc-font'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap'; document.head.appendChild(l); } })();
 const ACC_T = {
   it:{off:'Spento',cool:'Raffresca',heat:'Riscalda',dry:'Deumidifica',fan_only:'Ventilazione',auto:'Auto',heat_cool:'Auto',
       room:'Stanza',hum:'Umidità',fan:'Ventola',power:'Potenza',energy:'Energia',set:'Impostata',swing:'Alette',
       fans:{auto:'Auto',low:'Bassa',medium:'Media',high:'Alta',turbo:'Turbo'},
       presets:{none:'',sleep:'Sleep',quiet:'Silenzioso',smart:'Smart',boost:'Boost',wind_free:'WindFree',wind_free_sleep:'WindFree Sleep'},
+      none:'Nessuna',mfan:'Velocità ventola',mswing:'Movimento alette',mpreset:'Modalità speciali',pshort:{none:'WF',sleep:'Sleep',quiet:'Silenz.',smart:'Smart',boost:'Boost',wind_free:'WF',wind_free_sleep:'WF Sleep'},
       sw:{off:'Ferme',both:'Tutte',vertical:'Su/giù',horizontal:'Dx/sx'}, reach:'Raggiunge',ok:'Temperatura raggiunta',standby:'In standby',
       short:{cool:'Freddo',heat:'Caldo',dry:'Deumid.',fan_only:'Vento',auto:'Auto',heat_cool:'Auto'}},
   en:{off:'Off',cool:'Cooling',heat:'Heating',dry:'Dry',fan_only:'Fan',auto:'Auto',heat_cool:'Auto',
       room:'Room',hum:'Humidity',fan:'Fan',power:'Power',energy:'Energy',set:'Target',swing:'Swing',
       fans:{auto:'Auto',low:'Low',medium:'Medium',high:'High',turbo:'Turbo'},
       presets:{none:'',sleep:'Sleep',quiet:'Quiet',smart:'Smart',boost:'Boost',wind_free:'WindFree',wind_free_sleep:'WindFree Sleep'},
+      none:'None',mfan:'Fan speed',mswing:'Swing',mpreset:'Special modes',pshort:{none:'WF',sleep:'Sleep',quiet:'Quiet',smart:'Smart',boost:'Boost',wind_free:'WF',wind_free_sleep:'WF Sleep'},
       sw:{off:'Fixed',both:'Both',vertical:'Up/down',horizontal:'Left/right'}, reach:'Heading to',ok:'Target reached',standby:'Standby',
       short:{cool:'Cool',heat:'Heat',dry:'Dry',fan_only:'Fan',auto:'Auto',heat_cool:'Auto'}}
 };
@@ -34,9 +36,9 @@ class AcCard extends HTMLElement {
     e.stopPropagation(); const a=b.dataset.a, v=b.dataset.v, A=st.attributes;
     if(a==='power') this._svc(st.state==='off'?'climate.turn_on':'climate.turn_off',{});
     else if(a==='mode') this._svc('climate.set_hvac_mode',{hvac_mode:v});
-    else if(a==='fan'){ const L=A.fan_modes||[]; this._svc('climate.set_fan_mode',{fan_mode:L[(L.indexOf(A.fan_mode)+1)%L.length]}); }
-    else if(a==='swing'){ const L=A.swing_modes||[]; this._svc('climate.set_swing_mode',{swing_mode:L[(L.indexOf(A.swing_mode)+1)%L.length]}); }
-    else if(a==='wf') this._svc('climate.set_preset_mode',{preset_mode:A.preset_mode==='wind_free'?'none':'wind_free'});
+    else if(a==='fan'||a==='swing'||a==='wf'){ const m=a==='wf'?'preset':a; this._menu=this._menu===m?null:m; this._k=null; this.hass=this._h; }
+    else if(a==='close'){ this._menu=null; this._k=null; this.hass=this._h; }
+    else if(a==='pick'){ const m=this._menu; if(m==='fan') this._svc('climate.set_fan_mode',{fan_mode:v}); else if(m==='swing') this._svc('climate.set_swing_mode',{swing_mode:v}); else if(m==='preset') this._svc('climate.set_preset_mode',{preset_mode:v}); this._menu=null; this._k=null; this.hass=this._h; }
     else if(a==='t'){
       const step=A.target_temp_step||(this.c.step||1); let t=(this._pt!=null?this._pt:A.temperature)+(v==='+'?step:-step);
       t=Math.max(A.min_temp||16,Math.min(A.max_temp||30,t)); this._pt=t; this._k=null; this.hass=this._h;
@@ -50,7 +52,7 @@ class AcCard extends HTMLElement {
     const tgt=this._pt!=null?this._pt:A.temperature, cur=A.current_temperature, hum=sv(c.humidity), pw=parseFloat(sv(c.power)), en=parseFloat(sv(c.energy));
     const fan=A.fan_mode||'auto', swing=A.swing_mode||'off', pre=A.preset_mode||'none', wf=pre==='wind_free'||pre==='wind_free_sleep';
     const name=c.name||A.friendly_name;
-    const k=[mode,tgt,cur,hum,pw,en,fan,swing,pre,name].join('|'); if(k===this._k) return; this._k=k;
+    const k=[mode,tgt,cur,hum,pw,en,fan,swing,pre,name,this._menu].join('|'); if(k===this._k) return; this._k=k;
     const nf=(x,d)=>Number(x).toLocaleString(c.lang==='en'?'en-GB':'it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
     let sub=T.standby; if(on&&cur!=null&&tgt!=null){ const diff=(mode==='heat'?tgt-cur:mode==='cool'?cur-tgt:0); sub=diff>0.4?`${T.reach} ${tgt}° · ${T.room.toLowerCase()} ${cur}°`:(mode==='cool'||mode==='heat'?T.ok:T[mode]); }
     if(on&&pre!=='none'&&T.presets[pre]) sub+=` · ${T.presets[pre]}`;
@@ -87,6 +89,13 @@ class AcCard extends HTMLElement {
       .m span{display:block;font-size:16px;margin-bottom:2px}
       .m.on{color:${col};border-color:${col};background:${col}1f;box-shadow:0 0 12px ${col}55}
       .m.x{padding:7px 4px}
+      .mn{position:absolute;inset:0;z-index:5;background:#020814e6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;justify-content:center;padding:18px 20px;animation:mi .18s ease-out}
+      .mn h4{margin:0 0 12px;font:700 13px Orbitron,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--c);text-shadow:0 0 8px var(--c);display:flex;align-items:center}
+      .mn h4 button{all:unset;cursor:pointer;margin-left:auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--c);text-align:center;line-height:28px;font-size:15px;color:var(--c)}
+      .og{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+      .o{all:unset;cursor:pointer;text-align:center;padding:12px 6px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff0a;font:700 12px Orbitron,monospace;letter-spacing:.5px;text-transform:uppercase;color:#cfe6f5}
+      .o.on{color:#020814;background:var(--c);border-color:var(--c);box-shadow:0 0 14px var(--c)}
+      @keyframes mi{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
       @keyframes scan{to{top:110%}} @keyframes bl{50%{opacity:.3}}
       @keyframes fall{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),78px);opacity:0}}
       @keyframes sw{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(4px) scaleY(2.2)}} @keyframes gl{50%{opacity:.35}}
@@ -98,9 +107,17 @@ class AcCard extends HTMLElement {
         <div class="grid">${chips.map(([l,v])=>`<div class="ch"><small>${l}</small><b>${v}</b></div>`).join('')}</div></div></div>
       <div class="bar">${modes.map(m=>`<button class="m ${mode===m?'on':''}" data-a="mode" data-v="${m}"><span>${ACC_ICON[m]||'•'}</span>${T.short[m]||m}</button>`).join('')}
         <button class="m x" data-a="fan"><span>🌀</span>${T.fans[fan]||fan}</button>
-        ${(A.preset_modes||[]).includes('wind_free')?`<button class="m x ${wf?'on':''}" data-a="wf"><span>🍃</span>WF</button>`:''}
+        ${(A.preset_modes||[]).length?`<button class="m x ${pre!=='none'?'on':''}" data-a="wf"><span>🍃</span>${T.pshort[pre]||pre}</button>`:''}
         <button class="m x" data-a="swing"><span>↕</span>${T.sw[swing]||swing}</button></div>
+      ${this._menu?this.menu(T,A,fan,swing,pre):''}
     </ha-card>`;
+  }
+  menu(T,A,fan,swing,pre){
+    const m=this._menu; let title, list, cur, lab;
+    if(m==='fan'){ title=T.mfan; list=A.fan_modes||[]; cur=fan; lab=v=>T.fans[v]||v; }
+    else if(m==='swing'){ title=T.mswing; list=A.swing_modes||[]; cur=swing; lab=v=>T.sw[v]||v; }
+    else { title=T.mpreset; list=A.preset_modes||[]; cur=pre; lab=v=>v==='none'?T.none:(T.presets[v]||v); }
+    return `<div class="mn" data-a="close"><h4>${title}<button data-a="close">✕</button></h4><div class="og">${list.map(v=>`<button class="o ${v===cur?'on':''}" data-a="pick" data-v="${v}">${lab(v)}</button>`).join('')}</div></div>`;
   }
   unit(on,mode,col,tgt,wf){
     const N='#00E5FF'; let parts='';
