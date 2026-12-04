@@ -1,0 +1,49 @@
+# Samsung AC Card
+
+A futuristic, animated neon card **with controls** for **Samsung air conditioners connected to Home Assistant** (SmartThings integration).
+
+- Neon wall unit with animated airflow that changes with the mode: snowflakes when cooling, heat waves when heating, drops when drying, air streams in fan mode, soft diffused air with **WindFree**
+- Airflow speed follows the fan speed (Low → Turbo), the flap moves when swing is on
+- Big mode label, target temperature, "heading to / target reached", room temperature, humidity, fan, swing, power and energy
+- Controls: on/off, temperature − / +, modes (Auto, Cool, Dry, Fan, Heat), fan speed, WindFree, swing
+
+Italian by default (`lang: en` for English).
+
+## Requirements
+
+Made for **Samsung air conditioners** added to Home Assistant with the **SmartThings** integration (it uses the Samsung presets such as `wind_free`). Other `climate` entities work too, without the WindFree button.
+
+## Installation
+
+**HACS (custom repository):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/samsung-ac-card`, category **Dashboard**, then install *Samsung AC Card*.
+
+**Manual:** copy `ac-card.js` to `/config/www/` and add the resource `/local/ac-card.js` (JavaScript module) in Settings → Dashboards → Resources.
+
+## Example
+
+```yaml
+type: custom:ac-card
+entity: climate.living_room_ac
+name: Living room
+humidity: sensor.living_room_ac_relative_humidity_measurement   # optional
+power: sensor.living_room_ac_power                             # optional
+energy: sensor.living_room_ac_energy                           # optional
+```
+
+## Options
+
+| Option | Default | Description |
+|---|---|---|
+| `entity` | required | `climate` entity |
+| `name` | friendly name | Title |
+| `lang` | `it` | `it` or `en` |
+| `humidity` | — | Humidity sensor |
+| `power` | — | Power sensor (W) |
+| `energy` | — | Energy sensor (kWh) |
+| `step` | `1` | Temperature step for − / + |
+
+Tapping the unit or the name opens the more-info dialog.
+
+## License
+
+MIT
