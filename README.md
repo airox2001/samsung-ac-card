@@ -1,5 +1,7 @@
 # Samsung AC Card
 
+![AC card cooling and heating](images/ac-card.png)
+
 A futuristic, animated neon card **with controls** for **Samsung air conditioners connected to Home Assistant** (SmartThings integration).
 
 - Neon wall unit with animated airflow that changes with the mode: snowflakes when cooling, heat waves when heating, drops when drying, air streams in fan mode, soft diffused air with **WindFree**
