@@ -18,7 +18,10 @@ Made for **Samsung air conditioners** added to Home Assistant with the **SmartTh
 
 ## Installation
 
-**HACS (custom repository):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/samsung-ac-card`, category **Dashboard**, then install *Samsung AC Card*.
+**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Samsung AC Card* and install it.
+If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/samsung-ac-card` (type: Dashboard).
+
+**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/samsung-ac-card`, category **Dashboard**, then install *Samsung AC Card*.
 
 **Manual:** copy `ac-card.js` to `/config/www/` and add the resource `/local/ac-card.js` (JavaScript module) in Settings → Dashboards → Resources.
 
