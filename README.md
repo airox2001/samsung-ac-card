@@ -50,6 +50,19 @@ energy: sensor.living_room_ac_energy                           # optional
 
 Tapping the unit or the name opens the more-info dialog.
 
+## SmartThings changes (December 2026)
+
+Since **15 December 2026** the official SmartThings integration only works with a paid **SmartThings API Developer Plan** and has to be set up again with a Personal Access Token (Home Assistant 2026.12 and newer). The card itself did not change: the climate entity, its modes and its presets stay the same.
+
+| Integration | Presets the card receives | What works |
+|---|---|---|
+| SmartThings (official) | `none`, `sleep`, `quiet`, `smart`, `boost`, `wind_free`, `wind_free_sleep` | Everything, including the WindFree airflow and the 🍃 WF button |
+| [LocalThings](https://github.com/mbillow/localthings) (custom, local, no cloud) | `none`, `sleep`, `quiet`, `smart`, `speed`, `nano`, `nanosleep` (depends on the model) | Power, modes, temperature, fan, swing and presets. No WindFree airflow, because the unit does not report `wind_free`: from v0.2.1 the WindFree button becomes «✦ Presets» and opens the presets the unit really has; `speed`, `nano` and `nanosleep` get readable labels (Boost/Veloce, Nano, Nano sleep) |
+
+**What to do**
+- Staying on SmartThings: activate the Developer Plan, remove the integration and add it again with a new token (see the [Home Assistant docs](https://www.home-assistant.io/integrations/smartthings/)). If your entity IDs change, update `entity`, `humidity`, `power` and `energy` in the card.
+- Moving to LocalThings: point `entity` at the new `climate` entity. Humidity, power and energy sensors may have new names too.
+
 ## License
 
 MIT
