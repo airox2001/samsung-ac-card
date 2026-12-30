@@ -7,7 +7,11 @@ A futuristic, animated neon card **with controls** for **Samsung air conditioner
 - Neon wall unit with animated airflow that changes with the mode: snowflakes when cooling, heat waves when heating, drops when drying, air streams in fan mode, soft diffused air with **WindFree**
 - Airflow speed follows the fan speed (Low → Turbo), the flap moves when swing is on
 - Big mode label, target temperature, "heading to / target reached", room temperature, humidity, fan, swing, power and energy
-- Controls: on/off, temperature − / +, modes (Auto, Cool, Dry, Fan, Heat)
+- Controls: on/off, temperature − / +, modes (Auto, Cool, Dry, Fan, Heat). − / + send one command 0.9 s after the last tap; nothing is sent if the unit becomes unavailable meanwhile or you open the temperature drop-down
+- **Tap the set temperature** to open a drop-down with every value from the unit's `min_temp` to `max_temp` in steps of `target_temp_step`: the current one is highlighted and the list opens on it. Tap a value to set it, or type one (comma or dot, e.g. `22,5`) and press **Set**. Values outside the range or that are not numbers show an error and send nothing; typed values are rounded to the step. Cancel, ✕, Esc or a tap outside close it without sending anything. Keyboard: arrows, Home/End, Enter, Esc
+
+  <img src="images/ac-card-menu.png" alt="Temperature drop-down" width="320">
+
 - The fan, swing and 🍃 WF buttons open a choice menu: fan speed (Auto, Low, Medium, High, Turbo), swing (Fixed, Both, Up/down, Left/right) and special modes (None, Sleep, Quiet, Smart, Boost, WindFree, WindFree Sleep)
 
 Italian by default (`lang: en` for English).
@@ -45,9 +49,11 @@ energy: sensor.living_room_ac_energy                           # optional
 | `humidity` | — | Humidity sensor |
 | `power` | — | Power sensor (W) |
 | `energy` | — | Energy sensor (kWh) |
-| `step` | `1` | Temperature step for − / + |
+| `step` | `1` | Temperature step for − / + and the drop-down, used only when the entity has no `target_temp_step` |
 
 Tapping the unit or the name opens the more-info dialog.
+
+No command is sent while the entity is `unavailable`/`unknown`, or when the set temperature, `min_temp` or `max_temp` is missing: the − / + buttons and the drop-down then do nothing. If the entity does not exist (a typo, a renamed entity) the card says «Entità non trovata: …» / "Entity not found: …" and recovers by itself when it appears.
 
 ## SmartThings changes (December 2026)
 
@@ -62,6 +68,11 @@ Since **15 December 2026** the official SmartThings integration only works with 
 - Staying on SmartThings: activate the Developer Plan, remove the integration and add it again with a new token (see the [Home Assistant docs](https://www.home-assistant.io/integrations/smartthings/)). If your entity IDs change, update `entity`, `humidity`, `power` and `energy` in the card.
 - Moving to LocalThings: point `entity` at the new `climate` entity. Humidity, power and energy sensors may have new names too.
 
+## Fonts
+
+The card works fully offline: it makes no request to Google Fonts or any other server.
+The Orbitron, Rajdhani and Righteous fonts (latin subset) are embedded in `ac-card.js`. They are licensed under the SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
+
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 airox2001 (code). The embedded fonts: SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
